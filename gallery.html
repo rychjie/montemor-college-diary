@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8">
+    <title>My College Diary</title>
+    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery CRUD</title>
+ <body>
+  
+   <header class="indexHeader">
+        MY COLLEGE DIARY  
+    </header>
+    <button><a href="about.html">ABOUT </button></a>
+       <button><a href="index.html">HOME </button></a>
+       <button><a href="contact.html">CONTACT </button></a>
+       <button><a href="gallery.html">GALLERY </button></a>
+       <button><a href="diary.html">DIARY </button></a>
+<h1>My Gallery</h1>
+
+<div class="form-container">
+  <input type="text" id="name" placeholder="Image Name">
+  <input type="file" id="image" accept="image/*">
+  <button onclick="addGalleryItem()">Add</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<script>
+let galleryData = JSON.parse(localStorage.getItem('gallery')) || [];
+let galleryEditIndex = null;
+
+function renderGallery() {
+  const galleryBox = document.getElementById('gallery');
+  galleryBox.innerHTML = '';
+
+  galleryData.forEach((item, index) => {
+    galleryBox.innerHTML += `
+      <div class="card">
+        <img src="${item.image}" />
+        <h3>${item.name}</h3>
+        <div class="actions">
+          <button onclick="editGalleryItem(${index})">Edit</button>
+          <button onclick="deleteGalleryItem(${index})">Delete</button>
+        </div>
+      </div>
+    `;
+  });
+
+  localStorage.setItem('gallery', JSON.stringify(galleryData));
+}
+
+function addGalleryItem() {
+  const name = document.getElementById('name').value;
+  const file = document.getElementById('image').files[0];
+
+  if (!name || !file) return alert('Please fill all fields');
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const newItem = {
+      name: name,
+      image: e.target.result
+    };
+
+    if (galleryEditIndex !== null) {
+      galleryData[galleryEditIndex] = newItem;
+      galleryEditIndex = null;
+    } else {
+      galleryData.push(newItem);
+    }
+
+    document.getElementById('name').value = '';
+    document.getElementById('image').value = '';
+
+    renderGallery();
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function deleteGalleryItem(index) {
+  galleryData.splice(index, 1);
+  renderGallery();
+}
+
+function editGalleryItem(index) {
+  document.getElementById('name').value = galleryData[index].name;
+  galleryEditIndex = index;
+}
+
+renderGallery();
+</script>
+
+</body>
+</html>
